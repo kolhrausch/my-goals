@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Minhas metas</title>
-<meta name="claude:search" content="Rastreador pessoal de metas de ano novo. A pessoa cria metas mensais, trimestrais e anuais, marca as concluídas e acompanha a porcentagem do ano e gráficos por mês e por trimestre. O topo é um mar cujo nível sobe conforme as metas são concluídas. Também conhecido como goal tracker ou lista de resoluções.">
+<meta name="description" content="Metas mensais, trimestrais e anuais, com o progresso do ano.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;800&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#06475a">
+<meta name="apple-mobile-web-app-title" content="Metas">
 </head>
 <body>
 <header class="band sea">
@@ -35,6 +40,20 @@
 <main class="wrap">
   <p class="notice" id="notice" role="status" hidden></p>
 
+  <form id="login" hidden>
+    <h2 id="login-heading">Entre na sua conta</h2>
+    <p>Use a mesma conta no computador e no celular para ver as mesmas metas.</p>
+    <label>E-mail<input id="login-email" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="login-password" type="password" autocomplete="current-password" minlength="6" required></label>
+    <p class="login-message" id="login-message" role="status"></p>
+    <button class="primary" id="login-submit" type="submit">Entrar</button>
+    <div class="login-links">
+      <button id="login-mode" type="button">Criar uma conta</button>
+      <button id="login-reset" type="button">Esqueci a senha</button>
+    </div>
+  </form>
+
+  <div id="content">
   <section class="charts" aria-label="Gráficos de metas concluídas">
     <figure>
       <figcaption>
@@ -66,6 +85,8 @@
       <label class="check" id="repeat-row"><input id="add-repeat" type="checkbox"><span id="repeat-label"></span></label>
     </form>
   </section>
+  <p class="account" id="account" hidden><span id="account-email"></span><button id="sign-out" type="button">Sair</button></p>
+  </div>
 </main>
 
 <dialog id="edit" aria-labelledby="edit-heading">

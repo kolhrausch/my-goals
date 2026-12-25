@@ -1,7 +1,8 @@
 import {
   KINDS, startYear, currentIndex, parseTarget, newGoal, setDone, setCurrent, editGoal, summarize,
 } from './goals.js';
-import { openStore } from './store.js';
+import { openLocal } from './store.js';
+import { firebaseConfig } from './config.js';
 
 const $ = id => document.getElementById(id);
 const today = new Date();
@@ -10,12 +11,15 @@ view.index = currentIndex(view.kind, view.year, today);
 
 const NOTICES = {
   local: 'Suas metas estão salvas só neste navegador.',
-  slow: 'Ainda não foi possível carregar suas metas. Verifique sua conexão; vamos continuar tentando.',
-  unavailable: 'Não foi possível acessar suas metas. Entre na sua conta do Claude e abra esta página de novo.',
+  offline: 'Sem conexão. Você pode continuar usando: as alterações serão enviadas quando a internet voltar.',
+  unavailable: 'Não foi possível acessar suas metas. Recarregue a página para tentar de novo.',
 };
+const CAN_ADD = ['ready', 'local', 'offline'];
 
 let goals = [];
-let status = 'loading';
+let status = 'loading'; // ou 'signed-out', 'ready', 'local', 'offline', 'unavailable'
+let email = null;
+let signingUp = false;
 let store;
 let editing = null;
 let undo = null;
@@ -76,6 +80,8 @@ function renderSummary() {
   $('pct').textContent = `${sum.pct}%`;
   $('water').style.height = `${sum.pct}%`;
   $('lead').textContent = status === 'loading' ? 'Carregando suas metas…'
+    : status === 'signed-out' ? 'Entre para ver suas metas.'
+    : status === 'unavailable' ? 'Metas indisponíveis no momento.'
     : sum.total ? `${sum.done} de ${plural(sum.total, 'meta concluída', 'metas concluídas')} em ${view.year}`
     : `Nenhuma meta em ${view.year} ainda. Adicione a primeira abaixo.`;
 
@@ -141,12 +147,16 @@ function renderList() {
   $('repeat-row').hidden = last;
   $('repeat-label').textContent = view.kind === 'month'
     ? 'Repetir em todos os meses até dezembro' : 'Repetir em todos os trimestres até o fim do ano';
-  $('add-submit').disabled = status !== 'ready' && status !== 'local';
+  $('add-submit').disabled = !CAN_ADD.includes(status);
 }
 
 function render() {
   $('notice').hidden = !NOTICES[status];
   $('notice').textContent = NOTICES[status] ?? '';
+  $('login').hidden = status !== 'signed-out';
+  $('content').hidden = status === 'signed-out';
+  $('account').hidden = !email;
+  $('account-email').textContent = email ?? '';
   renderSummary();
   renderList();
 }
@@ -216,20 +226,71 @@ $('edit-form').onsubmit = e => {
   $('edit').close();
 };
 
-// Quando uma versão nova da página é publicada, a tela volta como estava.
-const DRAFT = ['add-title', 'add-target'];
-const hot = window.claude?.hot;
-hot?.snapshot(() => ({ view, draft: DRAFT.map(id => $(id).value), repeat: $('add-repeat').checked }));
+const handlers = {
+  onChange: next => { goals = next; if (status === 'loading') status = 'ready'; render(); },
+  onStatus: next => { status = next; render(); },
+  onWriteError: () => toast('Não foi possível salvar a última alteração. Tente de novo.'),
+  onUser: next => {
+    email = next;
+    goals = [];
+    status = email ? 'loading' : 'signed-out';
+    $('login-password').value = '';
+    render();
+  },
+  onImported: n => toast(`${plural(n, 'meta deste navegador foi levada', 'metas deste navegador foram levadas')} para sua conta.`),
+};
 
-function start(state) {
-  if (state?.view) Object.assign(view, state.view);
-  state?.draft?.forEach((value, i) => { $(DRAFT[i]).value = value; });
-  if (state?.repeat) $('add-repeat').checked = true;
-  render();
-  store = openStore({
-    onChange: next => { goals = next; render(); },
-    onStatus: next => { status = next; render(); },
-    onWriteError: () => toast('Não foi possível salvar a última alteração. Tente de novo.'),
-  });
+function setLoginMode(signUp) {
+  signingUp = signUp;
+  $('login-heading').textContent = signUp ? 'Crie sua conta' : 'Entre na sua conta';
+  $('login-submit').textContent = signUp ? 'Criar conta' : 'Entrar';
+  $('login-mode').textContent = signUp ? 'Já tenho uma conta' : 'Criar uma conta';
+  $('login-reset').hidden = signUp;
+  $('login-password').autocomplete = signUp ? 'new-password' : 'current-password';
+  $('login-message').textContent = '';
 }
-if (hot?.ready) hot.ready(start); else start(hot?.data);
+
+async function startCloud() {
+  render();
+  const { openCloud, errorText } = await import('./cloud.js');
+  const cloud = openCloud(firebaseConfig, handlers);
+  store = cloud;
+
+  const attempt = async (action, success = '') => {
+    $('login-submit').disabled = true;
+    $('login-message').textContent = 'Aguarde…';
+    try {
+      await action();
+      $('login-message').textContent = success;
+    } catch (e) {
+      $('login-message').textContent = errorText(e);
+    }
+    $('login-submit').disabled = false;
+  };
+
+  $('login').onsubmit = e => {
+    e.preventDefault();
+    const enter = signingUp ? cloud.signUp : cloud.signIn;
+    attempt(() => enter($('login-email').value.trim(), $('login-password').value));
+  };
+  $('login-mode').onclick = () => setLoginMode(!signingUp);
+  $('login-reset').onclick = () => {
+    if (!$('login-email').reportValidity()) return;
+    attempt(() => cloud.resetPassword($('login-email').value.trim()),
+      'Se houver uma conta com este e-mail, você vai receber um link para criar outra senha.');
+  };
+  $('sign-out').onclick = async () => {
+    $('sign-out').disabled = true;
+    const left = await cloud.signOut();
+    $('sign-out').disabled = false;
+    if (!left) toast('Ainda há alterações por enviar. Conecte-se à internet antes de sair.');
+  };
+}
+
+if (firebaseConfig) {
+  startCloud().catch(() => { status = 'unavailable'; render(); });
+} else {
+  store = openLocal(handlers);
+}
+
+navigator.serviceWorker?.register('sw.js').catch(() => {});
