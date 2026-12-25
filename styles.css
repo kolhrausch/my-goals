@@ -1,0 +1,117 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #081c22);
+  --ink: light-dark(#0c2a33, #e9f5f6);
+  --soft: light-dark(#4a656d, #a3bfc5);
+  --line: light-dark(#d5e3e6, #21414a);
+  --field: light-dark(#f0f7f8, #0f2a32);
+  --done: light-dark(#0b7a8f, #3bb3c6);
+  --left: light-dark(#c3dfe4, #24505b);
+  --on-done: light-dark(#ffffff, #06222a);
+  --deep: #06475a;
+  --water: #0a687c;
+  --coral: #ff8066;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Figtree, system-ui, sans-serif; overflow-x: clip }
+h1, h2, p, figure, ul { margin: 0; padding: 0 }
+h1, h2 { font-family: Gabarito, system-ui, sans-serif; line-height: 1.1 }
+h1 { font-size: 28px; font-weight: 600 }
+h2 { font-size: 21px; font-weight: 600 }
+button, input, select { font: inherit; color: inherit }
+button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--field); cursor: pointer }
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px }
+.wrap { width: 100%; max-width: 1160px; margin-inline: auto; padding-inline: max(16px, 3vw) }
+.primary { background: var(--coral); color: #2a0d06; font-weight: 600 }
+
+/* O nível da água acompanha a porcentagem concluída. */
+.sea { position: relative; isolation: isolate; overflow: hidden; background: var(--deep); color: #fff; padding-block: 20px 36px }
+.water { position: absolute; z-index: -1; inset: auto 0 0; height: 0; background: var(--water); transition: height .8s ease-out }
+.water svg { position: absolute; bottom: calc(100% - 1px); width: 100%; height: 28px; fill: var(--water) }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px }
+.years { display: flex; align-items: center; gap: 4px }
+.years strong { font: 600 22px Gabarito, system-ui, sans-serif; min-width: 60px; text-align: center }
+.years button { background: transparent; font-size: 28px; width: 44px; padding: 0; line-height: 1 }
+.years button:hover { background: #ffffff22 }
+.score { display: grid; grid-template-columns: 1fr minmax(0, 420px); align-items: end; gap: 32px; margin-top: 44px }
+.pct { font: 800 clamp(96px, 17vw, 184px)/.85 Gabarito, system-ui, sans-serif; letter-spacing: -.03em }
+.lead { margin-top: 18px; font-size: 18px }
+.meters { display: grid; gap: 16px }
+.meter-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px }
+.meter-label b { font-weight: 600 }
+.meter { height: 10px; border-radius: 5px; background: #ffffff38; overflow: hidden }
+.meter i { display: block; height: 100%; border-radius: 5px; background: var(--coral); transition: width .5s }
+
+.notice { margin-top: 20px; padding: 12px 16px; border-radius: 10px; background: var(--field) }
+.charts { display: grid; grid-template-columns: 5fr 2fr; gap: 48px; margin-top: 36px }
+figure { display: flex; flex-direction: column; justify-content: space-between }
+figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px }
+.legend { display: flex; gap: 16px; font-size: 14px; color: var(--soft) }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px }
+.k-done { background: var(--done) }
+.k-left { background: var(--left) }
+.chart { --h: 190px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 16px }
+.col { position: relative; display: block; min-height: 0; padding: 0; border-radius: 8px; background: none; font-size: 13px }
+.col:hover, .col[aria-pressed=true] { background: var(--field) }
+.plot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: var(--h); border-bottom: 1px solid var(--soft); font-variant-numeric: tabular-nums }
+.bar { width: min(24px, 62%); display: flex; flex-direction: column; gap: 2px; margin-top: 4px }
+.bar i { display: block }
+.bar i:first-child { border-radius: 4px 4px 0 0 }
+.tick { display: block; padding: 6px 0; color: var(--soft) }
+.col[aria-pressed=true] .tick { color: var(--ink); font-weight: 600 }
+.tip { position: absolute; z-index: 2; bottom: calc(100% - 8px); left: 50%; translate: -50%; width: max-content; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg); visibility: hidden; pointer-events: none; text-align: left }
+.tip b { display: block }
+.col:nth-child(-n+2) .tip { left: 0; translate: none }
+.col:nth-last-child(-n+2) .tip { left: auto; right: 0; translate: none }
+.col:hover .tip, .col:focus-visible .tip { visibility: visible }
+
+#goals { margin-block: 48px 96px }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line) }
+.tabs button { padding: 0; border-radius: 0; background: none; color: var(--soft); font-weight: 600; box-shadow: none }
+.tabs button[aria-pressed=true] { color: var(--ink); box-shadow: inset 0 -3px var(--coral) }
+.periods { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 16px }
+.periods.few { grid-template-columns: repeat(4, 1fr) }
+.periods button { padding: 0 }
+.periods button[aria-pressed=true] { background: var(--done); color: var(--on-done); font-weight: 600 }
+#list-title { margin-top: 28px }
+.list { list-style: none; margin-top: 8px }
+.list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-block: 8px; border-bottom: 1px solid var(--line) }
+.list .empty { padding-block: 20px; color: var(--soft) }
+.goal { flex: 1 1 200px; display: flex; align-items: center; gap: 14px; min-height: 44px; cursor: pointer; overflow-wrap: anywhere }
+input[type=checkbox] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--done) }
+.is-done .goal span { color: var(--soft); text-decoration: line-through }
+.count { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums }
+.count span { min-width: 64px; text-align: center }
+.count button { width: 44px; padding: 0; font-size: 20px }
+.row-actions { display: flex; margin-left: auto }
+.row-actions button { padding: 0 10px; background: none; color: var(--soft) }
+.row-actions button:hover { color: var(--ink); text-decoration: underline }
+
+form label { display: grid; gap: 6px; font-size: 14px; color: var(--soft) }
+form input:not([type=checkbox]), select { width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--soft); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 16px }
+#add { display: grid; grid-template-columns: 1fr 180px auto; align-items: end; gap: 12px; margin-top: 24px }
+#add .primary { height: 46px }
+form .check { display: flex; align-items: center; gap: 10px; min-height: 44px; grid-column: 1/-1; justify-self: start; cursor: pointer }
+
+dialog { width: min(440px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 16px; background: var(--bg); color: var(--ink) }
+dialog::backdrop { background: #04202a99 }
+dialog form { display: grid; gap: 16px }
+.actions { display: flex; justify-content: flex-end; gap: 8px }
+.toast { position: fixed; z-index: 5; left: 50%; bottom: 20px; translate: -50%; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); padding: 6px 6px 6px 16px; border-radius: 12px; background: var(--ink); color: var(--bg) }
+.toast span { padding-block: 8px; margin-right: 8px }
+.toast button { background: none; font-weight: 600; text-decoration: underline }
+
+@media (max-width: 760px) {
+  .score, .charts { grid-template-columns: minmax(0, 1fr) }
+  .score { margin-top: 28px; gap: 28px }
+  .charts { gap: 36px }
+  .chart { --h: 150px }
+  .periods { grid-template-columns: repeat(6, 1fr) }
+  #add { grid-template-columns: minmax(0, 1fr) }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
