@@ -154,7 +154,7 @@ function render() {
   $('notice').hidden = !NOTICES[status];
   $('notice').textContent = NOTICES[status] ?? '';
   $('login').hidden = status !== 'signed-out';
-  $('content').hidden = status === 'signed-out';
+  for (const id of ['content', 'pct', 'meters']) $(id).hidden = status === 'signed-out';
   $('account').hidden = !email;
   $('account-email').textContent = email ?? '';
   renderSummary();
