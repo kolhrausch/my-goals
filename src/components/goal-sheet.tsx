@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { confirmDelete } from '../dialogs';
 import { createGoals, currentIndex, editGoal, KINDS, parseTarget, PERIODS, type Goal, type Kind } from '../goals.ts';
 import { periodName, periodShort } from '../i18n.ts';
 import { useStore } from '../store.tsx';
@@ -15,6 +17,9 @@ export function GoalSheet({ draft, onClose }: { draft: Draft; onClose: (shown?: 
   const goal = 'id' in draft ? draft : null;
   const { save, remove, t } = useStore();
   const c = useColors();
+  // A native sheet starts below the status bar. In the home screen web app it covers the whole screen.
+  const insets = useSafeAreaInsets();
+  const top = Platform.OS === 'web' ? insets.top : 0;
   const [title, setTitle] = useState(goal?.title ?? '');
   const [amount, setAmount] = useState(goal?.target ? String(goal.target) : '');
   const [kind, setKind] = useState(draft.kind);
@@ -32,10 +37,7 @@ export function GoalSheet({ draft, onClose }: { draft: Draft; onClose: (shown?: 
 
   const askDelete = () => {
     if (!goal) return;
-    Alert.alert(t.deleteQuestion, goal.title, [
-      { text: t.cancel, style: 'cancel' },
-      { text: t.deleteConfirm, style: 'destructive', onPress: () => { remove(goal.id); onClose(); } },
-    ]);
+    confirmDelete(t, goal.title, () => { remove(goal.id); onClose(); });
   };
 
   const field = [styles.input, { color: c.ink, backgroundColor: c.field }];
@@ -44,7 +46,7 @@ export function GoalSheet({ draft, onClose }: { draft: Draft; onClose: (shown?: 
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={() => onClose()}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
-        <View style={[styles.bar, { borderColor: c.line }]}>
+        <View style={[styles.bar, { borderColor: c.line, paddingTop: top + 10 }]}>
           <Text style={[styles.heading, { color: c.ink }]} accessibilityRole="header">{goal ? t.editGoal : t.newGoal}</Text>
           <Pressable onPress={() => onClose()} style={styles.link} accessibilityRole="button">
             <Text style={{ color: c.done, fontSize: 17 }}>{t.cancel}</Text>

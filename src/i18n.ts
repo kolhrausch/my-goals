@@ -46,6 +46,7 @@ const en = {
     ? `${name}: ${t.done} of ${t.total} completed (${t.pct}%)` : `${name}: no goals`,
   language: 'Language',
   storageNote: 'Your goals are saved only on this iPhone. Deleting the app deletes them.',
+  installHint: 'To install, tap Share in Safari, then Add to Home Screen. Open the app from its new icon before adding goals: goals added here do not move to it.',
   saveFailed: 'Your last change could not be saved.',
 };
 
@@ -93,6 +94,7 @@ const pt: typeof en = {
     ? `${name}: ${t.done} de ${t.total} ${t.total === 1 ? 'concluída' : 'concluídas'} (${t.pct}%)` : `${name}: nenhuma meta`,
   language: 'Idioma',
   storageNote: 'Suas metas ficam salvas só neste iPhone. Apagar o app apaga as metas.',
+  installHint: 'Para instalar, toque em Compartilhar no Safari e depois em Adicionar à Tela de Início. Abra o app pelo novo ícone antes de criar metas: as metas criadas aqui não vão para ele.',
   saveFailed: 'Não foi possível salvar a última alteração.',
 };
 

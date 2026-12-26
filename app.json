@@ -24,6 +24,9 @@
     "plugins": [
       "expo-router",
       "expo-sqlite"
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/my-goals"
+    }
   }
 }

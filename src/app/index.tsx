@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Header, Icon, PeriodGrid, PrimaryButton, Segments } from '../components/controls.tsx';
 import { GoalSheet, type Draft } from '../components/goal-sheet.tsx';
+import { InstallHint } from '../components/install-hint';
 import { currentIndex, inPeriod, KINDS, PERIODS, setCurrent, setDone, type Goal, type Kind } from '../goals.ts';
 import { periodName, periodShort } from '../i18n.ts';
 import { useStore } from '../store.tsx';
@@ -21,6 +22,7 @@ export default function GoalsScreen() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Header title={t.goals} showYear />
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={styles.body}>
+        <InstallHint />
         <Segments options={KINDS.map(k => ({ value: k, label: t.kinds[k] }))} value={kind}
           onChange={k => { setKind(k); setPicked(null); }} />
         {PERIODS[kind] > 1 && (

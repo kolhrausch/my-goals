@@ -1,6 +1,6 @@
 import { createContext, use, useState, type ReactNode } from 'react';
-import { Alert } from 'react-native';
 import { database } from './connection';
+import { showError } from './dialogs';
 import { startYear, type Goal } from './goals.ts';
 import { STRINGS, type Language, type Strings } from './i18n.ts';
 
@@ -38,7 +38,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       write();
       return true;
     } catch {
-      Alert.alert(t.saveFailed);
+      showError(t.saveFailed);
       return false;
     }
   };

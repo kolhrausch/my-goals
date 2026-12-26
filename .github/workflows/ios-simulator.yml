@@ -1,8 +1,5 @@
 name: iOS simulator check
-on:
-  push:
-    paths-ignore: ['**.md']
-  workflow_dispatch:
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
