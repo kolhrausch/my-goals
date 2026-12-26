@@ -1,0 +1,24 @@
+appId: com.kolhrausch.mygoals
+---
+- launchApp:
+    clearState: true
+- tapOn: Add goal
+- inputText: Read 2 books
+- takeScreenshot: 1-new-goal
+- tapOn: Save
+- assertVisible: Read 2 books
+- tapOn:
+    text: Read 2 books
+    index: 0
+- takeScreenshot: 2-goals
+# The goal must still be there after closing the app.
+- stopApp
+- launchApp
+- assertVisible: .*Read 2 books.*
+- tapOn: Progress
+- assertVisible: .*completed in.*
+- takeScreenshot: 3-progress
+- tapOn: Settings
+- tapOn: Português
+- assertVisible: Idioma
+- takeScreenshot: 4-settings

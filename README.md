@@ -1,34 +1,44 @@
-# Minhas metas
+# My Goals
 
-App de metas mensais, trimestrais e anuais, com porcentagem de conclusão e gráficos. Funciona no navegador do PC, do iPhone e do Android, pode ser instalado na tela inicial e abre sem internet.
+An iPhone app for monthly, quarterly and yearly goals, with the share completed and charts by month and quarter. English by default, with Portuguese in Settings.
 
-## Onde os dados ficam
+Goals are stored in a SQLite database on the iPhone. There is no account and no sync.
 
-- **Sem Firebase configurado** (`firebaseConfig = null` em `config.js`): só no `localStorage` daquele navegador.
-- **Com Firebase:** na conta de cada pessoa, sincronizados entre os aparelhos. Ao entrar, as metas que estavam só naquele navegador vão para a conta.
+Built with [Expo](https://docs.expo.dev) (SDK 58), so it can be built without a Mac.
 
-## Colocar no ar
+## Try it for free
 
-1. **Site (GitHub Pages):** em Settings > Pages, escolha "Deploy from a branch", a branch principal e a pasta `/ (root)`.
-2. **Projeto Firebase:** em <https://console.firebase.google.com>, crie um projeto no plano gratuito.
-3. **Login:** em Authentication, ative o provedor "Email/Password".
-4. **Banco:** em Firestore Database, crie o banco em modo de produção. Na aba Rules, cole o conteúdo de `firestore.rules` e publique.
-5. **Ligação:** na página inicial do projeto, registre um app da Web e copie os valores de `firebaseConfig` para `config.js`. Eles não são secretos.
-
-## Rodar e testar
+You need [Node.js](https://nodejs.org) 22.13 or newer on a computer, and the Expo Go app from the App Store on the iPhone.
 
 ```sh
-npm start   # http://localhost:8000
+npm install
+npx expo start
+```
+
+Scan the QR code with the iPhone camera. Both devices must be on the same Wi-Fi, and the computer must stay on while you use the app.
+
+## Install it as its own app
+
+This needs a free [Expo account](https://expo.dev) and the paid [Apple Developer Program](https://developer.apple.com/programs/). The build runs on Expo's servers.
+
+```sh
+npx eas-cli@latest login
+npx eas-cli@latest device:create
+npx eas-cli@latest build --platform ios --profile preview
+```
+
+For the App Store or TestFlight, use `--profile production` and then `npx eas-cli@latest submit --platform ios`.
+
+## Develop
+
+```sh
+npm run typecheck
 npm test
 ```
 
-Não há etapa de build. Para testar o login sem um projeto real, use em `config.js` o valor `{ apiKey: 'demo', projectId: 'demo-metas', emulator: true }` e rode `npx firebase-tools emulators:start --project demo-metas`.
-
-## Arquivos
-
-- `goals.js`: regras das metas e cálculos
-- `store.js`: metas salvas só no navegador
-- `cloud.js`: conta e sincronização pelo Firebase
-- `app.js`, `index.html`, `styles.css`: tela
-- `sw.js`, `manifest.webmanifest`, `icons/`: instalação e uso sem internet
-- `vendor/firebase/`: SDK do Firebase 13.5.1 (licença Apache 2.0), com os imports apontando para os arquivos locais
+- `src/goals.ts`: goal rules and totals
+- `src/database.ts`: SQLite schema and queries
+- `src/i18n.ts`: English and Portuguese text
+- `src/app/`: one file for each tab
+- `src/connection.web.ts`: browser preview for development only
+- `.github/workflows/ios-simulator.yml`: builds the app and uses it on an iPhone simulator
