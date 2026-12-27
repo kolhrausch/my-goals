@@ -1,11 +1,5 @@
-import { Alert } from 'react-native';
-import type { Strings } from './i18n.ts';
+// React Native's Alert does nothing on the web, so these use the browser's own dialogs.
 
-export const showError = (message: string) => Alert.alert(message);
+export const showError = (message: string) => window.alert(message);
 
-export function confirmDelete(t: Strings, title: string, onConfirm: () => void) {
-  Alert.alert(t.deleteQuestion, title, [
-    { text: t.cancel, style: 'cancel' },
-    { text: t.deleteConfirm, style: 'destructive', onPress: onConfirm },
-  ]);
-}
+export const confirmDelete = (question: string, title: string) => window.confirm(`${question}\n\n${title}`);

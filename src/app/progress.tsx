@@ -1,89 +1,84 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { Header } from '../components/controls.tsx';
-import { PeriodChart } from '../components/period-chart.tsx';
-import { KINDS, summarize } from '../goals.ts';
+import { StyleSheet, View } from 'react-native';
+import { ColumnChart } from '../components/column-chart.tsx';
+import { Glove } from '../components/glove.tsx';
+import { Body, Display, Header, Screen, YearSwitch } from '../components/ui.tsx';
+import { KINDS, summarize, type Kind } from '../goals.ts';
+import { periodName, periodShort } from '../i18n.ts';
 import { useStore } from '../store.tsx';
-import { SEA, useColors } from '../theme.ts';
-
-const WAVE = 'M0 22C100 2 200 2 300 22S500 42 600 22S800 2 900 22S1100 42 1200 22V41H0Z';
+import { dayTally, lastSevenDays, parseDay, streak } from '../tasks.ts';
+import { useColors } from '../theme.ts';
 
 export default function ProgressScreen() {
-  const { goals, year, t } = useStore();
+  const { goals, tasks, done, today, year, t } = useStore();
   const c = useColors();
   const sum = summarize(goals, year);
-  // One scale for both charts, so their column heights can be compared.
-  const max = Math.max(1, ...sum.kinds.month.periods.map(p => p.total), ...sum.kinds.quarter.periods.map(p => p.total));
-  const heading = [styles.heading, { color: c.ink }];
+  const run = streak(tasks, done, today);
+  const week = lastSevenDays(today).map(day => {
+    const name = t.weekdays[parseDay(day).getDay()];
+    return { tick: name.slice(0, 3), name, tally: dayTally(tasks, done, day) };
+  });
+  const periods = (kind: Kind) => sum.kinds[kind].periods.map((tally, i) => ({ tick: periodShort(t, kind, i), name: periodName(t, kind, i), tally }));
+  const months = periods('month');
+  const quarters = periods('quarter');
+  // One scale for both goal charts, so their column heights can be compared.
+  const goalMax = Math.max(1, ...[...months, ...quarters].map(p => p.tally.total));
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Header title={t.progress} showYear />
-      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: 140 }}>
-        <View style={styles.overscroll} />
-        <View style={styles.sea}>
-          {/* The water rises with the share of goals completed. */}
-          <View style={[styles.water, { height: `${sum.pct}%` }]}>
-            <Svg style={styles.wave} width="100%" height={24} viewBox="0 0 1200 40" preserveAspectRatio="none">
-              <Path d={WAVE} fill={SEA.water} />
-            </Svg>
-          </View>
-          <Text style={styles.pct} maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1}>{sum.pct}%</Text>
-          <Text style={styles.lead}>{t.yearSummary(sum, year)}</Text>
-          <View style={{ gap: 16, marginTop: 28 }}>
-            {KINDS.map(kind => {
-              const k = sum.kinds[kind];
-              return (
-                <View key={kind} accessible>
-                  <View style={styles.meterLabel}>
-                    <Text style={[styles.meterText, { fontWeight: '600' }]}>{t.kinds[kind]}</Text>
-                    <Text style={styles.meterText}>{k.total ? `${t.count(k.done, k.total)} · ${k.pct}%` : t.noGoals}</Text>
-                  </View>
-                  <View style={styles.track}><View style={[styles.fill, { width: `${k.pct}%` }]} /></View>
-                </View>
-              );
-            })}
-          </View>
+    <Screen header={<Header title={t.progress}><YearSwitch /></Header>}>
+      <View>
+        <View style={styles.hero}>
+          <Display size={sum.pct === 100 ? 116 : 140} maxFontSizeMultiplier={1} style={{ lineHeight: 172 }}>{sum.pct}%</Display>
+          <View style={styles.glove}><Glove size={150} tilt={-14} /></View>
         </View>
-        <View style={{ padding: 20, gap: 36, paddingTop: 28 }}>
-          <View>
-            <Text style={heading} accessibilityRole="header">{t.monthlyChart}</Text>
-            <View style={styles.legend}>
-              <Key color={c.done} label={t.completed} />
-              <Key color={c.pending} label={t.pending} />
+        <Body bold style={{ fontSize: 20 }}>{t.yearSummary(sum, year)}</Body>
+      </View>
+      <View style={{ gap: 14 }}>
+        {KINDS.map(kind => {
+          const k = sum.kinds[kind];
+          return (
+            <View key={kind} style={{ gap: 4 }}>
+              <View style={styles.meterLabel}>
+                <Display size={20}>{t.kinds[kind]}</Display>
+                <Body bold>{k.total ? `${t.count(k.done, k.total)} · ${k.pct}%` : t.noGoals}</Body>
+              </View>
+              <View style={{ height: 16, backgroundColor: c.pending }}><View style={{ height: 16, width: `${k.pct}%`, backgroundColor: c.red }} /></View>
             </View>
-            <PeriodChart kind="month" periods={sum.kinds.month.periods} max={max} />
-          </View>
-          <View>
-            <Text style={heading} accessibilityRole="header">{t.quarterlyChart}</Text>
-            <PeriodChart kind="quarter" periods={sum.kinds.quarter.periods} max={max} />
-          </View>
-        </View>
-      </ScrollView>
-    </View>
+          );
+        })}
+      </View>
+      <View style={styles.legend}>
+        <Key color={c.red} label={t.completed} />
+        <Key color={c.pending} label={t.pending} />
+      </View>
+      <View>
+        <Display size={24}>{t.weekChart}</Display>
+        {run > 0 && <Body bold>{run} {t.streak(run)}</Body>}
+        <ColumnChart columns={week} max={Math.max(1, ...week.map(p => p.tally.total))} />
+      </View>
+      <View>
+        <Display size={24}>{t.monthlyChart}</Display>
+        <ColumnChart columns={months} max={goalMax} />
+      </View>
+      <View>
+        <Display size={24}>{t.quarterlyChart}</Display>
+        <ColumnChart columns={quarters} max={goalMax} />
+      </View>
+    </Screen>
   );
 }
 
 function Key({ color, label }: { color: string; label: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: 11, height: 11, borderRadius: 3, backgroundColor: color }} />
-      <Text style={{ color: useColors().soft, fontSize: 14 }}>{label}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ width: 14, height: 14, backgroundColor: color }} />
+      <Body style={{ fontSize: 16 }}>{label}</Body>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overscroll: { position: 'absolute', top: -600, left: 0, right: 0, height: 601, backgroundColor: SEA.deep },
-  sea: { backgroundColor: SEA.deep, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32, overflow: 'hidden' },
-  water: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: SEA.water },
-  wave: { position: 'absolute', left: 0, right: 0, top: -23 },
-  pct: { color: '#fff', fontSize: 104, lineHeight: 112, fontWeight: '800', letterSpacing: -3 },
-  lead: { color: '#fff', fontSize: 18, marginTop: 4 },
-  meterLabel: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 6 },
-  meterText: { color: '#fff', fontSize: 16 },
-  track: { height: 10, borderRadius: 5, backgroundColor: SEA.track, overflow: 'hidden' },
-  fill: { height: 10, borderRadius: 5, backgroundColor: SEA.coral },
-  heading: { fontSize: 20, fontWeight: '700', marginBottom: 6 },
-  legend: { flexDirection: 'row', gap: 16, marginBottom: 6 },
+  hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  glove: { marginRight: -22, marginLeft: -20 },
+  meterLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  legend: { flexDirection: 'row', gap: 20 },
 });

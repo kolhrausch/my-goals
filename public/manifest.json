@@ -4,8 +4,8 @@
   "start_url": "/my-goals/",
   "scope": "/my-goals/",
   "display": "standalone",
-  "background_color": "#06475a",
-  "theme_color": "#06475a",
+  "background_color": "#16120b",
+  "theme_color": "#16120b",
   "icons": [
     { "src": "/my-goals/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/my-goals/icon-512.png", "sizes": "512x512", "type": "image/png" }

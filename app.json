@@ -5,25 +5,17 @@
     "scheme": "mygoals",
     "version": "1.0.0",
     "platforms": [
-      "ios",
       "web"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "bundleIdentifier": "com.kolhrausch.mygoals",
-      "supportsTablet": false,
-      "config": {
-        "usesNonExemptEncryption": false
-      }
-    },
     "web": {
       "output": "single"
     },
     "plugins": [
-      "expo-router",
-      "expo-sqlite"
+      ["expo-router", { "asyncRoutes": false }],
+      "expo-font"
     ],
     "experiments": {
       "baseUrl": "/my-goals"

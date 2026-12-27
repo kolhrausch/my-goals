@@ -1,8 +1,8 @@
 # My Goals
 
-An iPhone app for monthly, quarterly and yearly goals, with the share completed and charts by month and quarter. English by default, with Portuguese in Settings.
+An iPhone app with a boxing theme for daily tasks and for monthly, quarterly and yearly goals. Tasks repeat every day or on chosen weekdays, and charts show what is done by day, month and quarter. English by default, with Portuguese in Settings.
 
-It is a web app that you add to the iPhone home screen. It has its own icon, opens full screen and works without internet. Goals are stored only on the phone: there is no account, no sync and no backup, and removing the app deletes them.
+It is a web app that you add to the iPhone home screen. It has its own icon, opens full screen and works without internet. Goals and tasks are stored only on the phone: there is no account, no sync and no backup, and removing the app deletes them.
 
 ## Install
 
@@ -24,9 +24,10 @@ npm test
 ```
 
 - `src/goals.ts`: goal rules and totals
+- `src/tasks.ts`: daily tasks, repeats and the streak
 - `src/i18n.ts`: English and Portuguese text
 - `src/app/`: one file for each tab
-- `src/connection.web.ts`: where the home screen app stores goals
+- `src/storage.ts`: what is saved on the phone
 - `public/`, `scripts/service-worker.mjs`: installing and offline use
 
-The code also builds as a native iPhone app with [Expo](https://docs.expo.dev) (SDK 58), which stores goals in SQLite (`src/database.ts`, `src/connection.ts`). That route needs the paid Apple Developer Program and has not been run on a device. `.github/workflows/ios-simulator.yml` can be started by hand to build it and use it on a simulator.
+An installed app downloads a new version in the background and shows an Update button when it is ready.

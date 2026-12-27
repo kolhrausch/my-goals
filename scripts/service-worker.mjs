@@ -23,7 +23,9 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(url => new Request(url, { cache: 'reload' })))));
 });
 
-// A new version takes over the next time the app is opened, never halfway through a visit.
+// A new version waits until the app is closed, or until the person taps Update.
+self.addEventListener('message', e => { if (e.data === 'activate') self.skipWaiting(); });
+
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
